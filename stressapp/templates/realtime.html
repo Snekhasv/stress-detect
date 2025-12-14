@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}Real-time Detection - Mind Plus{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 900px; margin: 2rem auto;">
+    <h2>Real-time Stress Detection</h2>
+    <p>Use your webcam for live stress level monitoring</p>
+    
+    <div style="margin: 2rem 0; text-align: center;">
+        <video id="video" width="640" height="480" autoplay style="border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.2);"></video>
+        <canvas id="canvas" width="640" height="480" style="display: none;"></canvas>
+    </div>
+    
+    <div style="text-align: center; margin: 1rem 0;">
+        <button id="start-btn" class="btn btn-success">Start Detection</button>
+        <button id="stop-btn" class="btn btn-danger" style="display: none;">Stop Detection</button>
+    </div>
+    
+    <div id="result" class="card" style="display: none; margin-top: 2rem; text-align: center;">
+        <h3>Current Stress Level</h3>
+        <div id="stress-display" style="font-size: 2rem; padding: 1rem; margin: 1rem 0; border-radius: 8px;"></div>
+        <p>Confidence: <span id="confidence"></span>%</p>
+    </div>
+</div>
+
+<script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+    const result = document.getElementById('result');
+    let stream = null;
+    let intervalId = null;
+    
+    // Get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+    
+    startBtn.addEventListener('click', async () => {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                    facingMode: 'user',
+                    width: { ideal: 640 },
+                    height: { ideal: 480 }
+                } 
+            });
+            video.srcObject = stream;
+            startBtn.style.display = 'none';
+            stopBtn.style.display = 'inline-block';
+            
+            // Start detection loop every 2 seconds
+            intervalId = setInterval(captureAndAnalyze, 2000);
+            
+            // Capture immediately
+            setTimeout(captureAndAnalyze, 500);
+            
+        } catch (err) {
+            alert('Error accessing webcam: ' + err.message);
+            console.error('Webcam error:', err);
+        }
+    });
+    
+    stopBtn.addEventListener('click', () => {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            video.srcObject = null;
+        }
+        if (intervalId) {
+            clearInterval(intervalId);
+        }
+        startBtn.style.display = 'inline-block';
+        stopBtn.style.display = 'none';
+        result.style.display = 'none';
+    });
+    
+    function captureAndAnalyze() {
+        // Draw video frame to canvas
+        const context = canvas.getContext('2d');
+        context.drawImage(video, 0, 0, 640, 480);
+        
+        // Convert to base64
+        const imageData = canvas.toDataURL('image/jpeg', 0.8);
+        
+        // Send to server
+        const formData = new URLSearchParams();
+        formData.append('image', imageData);
+        formData.append('save', 'true');
+        
+        fetch('{% url "stressapp:process_webcam" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrftoken
+            },
+            body: formData
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log('Detection result:', data);
+            
+            if (data.success) {
+                result.style.display = 'block';
+                const display = document.getElementById('stress-display');
+                display.textContent = data.stress_level;
+                
+                // Set color based on stress level
+                if (data.stress_level === 'LOW') {
+                    display.style.backgroundColor = '#27ae60';
+                } else if (data.stress_level === 'MEDIUM') {
+                    display.style.backgroundColor = '#f39c12';
+                } else if (data.stress_level === 'HIGH') {
+                    display.style.backgroundColor = '#e74c3c';
+                } else {
+                    display.style.backgroundColor = '#95a5a6';
+                }
+                
+                display.style.color = 'white';
+                document.getElementById('confidence').textContent = data.confidence.toFixed(2);
+            } else {
+                console.error('Detection failed:', data.error);
+                result.style.display = 'block';
+                const display = document.getElementById('stress-display');
+                display.textContent = 'Detection Error';
+                display.style.backgroundColor = '#e74c3c';
+                display.style.color = 'white';
+                document.getElementById('confidence').textContent = '0';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            result.style.display = 'block';
+            const display = document.getElementById('stress-display');
+            display.textContent = 'Network Error';
+            display.style.backgroundColor = '#e74c3c';
+            display.style.color = 'white';
+            document.getElementById('confidence').textContent = '0';
+        });
+    }
+    
+    // Clean up on page unload
+    window.addEventListener('beforeunload', () => {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+    });
+</script>
+{% endblock %}

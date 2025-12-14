@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Image - Mind Plus{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 2rem auto;">
+    <h2>Upload Image for Stress Detection</h2>
+    <p>Upload a clear facial image to analyze your stress level</p>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="id_image_path">Select Image (JPEG, PNG)</label>
+            {{ form.image_path }}
+             <div class="form-group">
+                <label for="image">Select Image (JPEG, PNG)</label>
+                <div class="file-input-wrapper">
+                    <input type="file" 
+                           name="image" 
+                           id="image" 
+                           accept="image/jpeg,image/jpg,image/png" 
+                           required>
+                    <div class="file-input-display">
+                        <span class="file-icon">📁</span>
+                        <span class="file-text" id="fileText">Choose a file or drag it here</span>
+                    </div>
+                </div>
+                <small class="form-text">Maximum file size: 5MB. Supported formats: JPG, JPEG, PNG</small>
+            </div>  
+
+        </div>
+        
+        <div id="preview-container" style="display: none; margin: 1.5rem 0;">
+            <img id="preview" src="" alt="Preview" style="max-width: 100%; border-radius: 8px;">
+        </div>      
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+            🔍 Analyze Stress Level
+        </button>
+    </form>
+</div>
+
+<script>
+    document.querySelector('input[type="file"]').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('preview');
+                const container = document.getElementById('preview-container');
+                preview.src = e.target.result;
+                container.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+</script>
+{% endblock %}

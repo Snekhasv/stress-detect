@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Detection Result - Mind Plus{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 900px; margin: 2rem auto;">
+    <h2 style="text-align: center;">Stress Detection Analysis</h2>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0;">
+        <div>
+            <h3>Analyzed Image</h3>
+            <img src="{{ detection.image.image_path.url }}" alt="Analyzed" 
+                 style="width: 100%; border-radius: 8px;">
+        </div>
+        
+        <div>
+            <h3>Results</h3>
+            <div style="text-align: center; padding: 2rem; border-radius: 8px;
+                background-color: {% if detection.stress_category == 'LOW' %}#d4edda{% elif detection.stress_category == 'MEDIUM' %}#fff3cd{% else %}#f8d7da{% endif %};">
+                <div style="font-size: 3rem; font-weight: bold;
+                    color: {% if detection.stress_category == 'LOW' %}#27ae60{% elif detection.stress_category == 'MEDIUM' %}#f39c12{% else %}#e74c3c{% endif %};">
+                    {{ detection.stress_category }}
+                </div>
+                <p>Score: {{ detection.stress_level|floatformat:2 }}/1.0</p>
+                <p>Confidence: {{ detection.confidence_score|floatformat:1 }}%</p>
+            </div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 2rem;">
+        <h3>Recommendations</h3>
+        {% for rec in recommendations %}
+        <p>• {{ rec.recommendation_text }}</p>
+        {% endfor %}
+    </div>
+    
+    <div style="margin-top: 2rem; text-align: center;">
+        <a href="{% url 'stressapp:upload' %}" class="btn btn-primary">Analyze Another</a>
+        <a href="{% url 'stressapp:dashboard' %}" class="btn btn-success">Dashboard</a>
+    </div>
+</div>
+{% endblock %}

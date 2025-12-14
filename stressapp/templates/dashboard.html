@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Mind Plus{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 1rem;">Welcome, {{ user.first_name }}!</h1>
+
+<div
+    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+    <div class="card" style="text-align: center; background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+        <h3>Total Detections</h3>
+        <h1 style="font-size: 3rem;">{{ total_detections }}</h1>
+    </div>
+
+    <div class="card" style="text-align: center; background: linear-gradient(135deg, #f093fb, #f5576c); color: white;">
+        <h3>Average Stress</h3>
+        <h1 style="font-size: 3rem;">{{ avg_stress }}</h1>
+    </div>
+
+    <div class="card" style="text-align: center; background: linear-gradient(135deg, #e74c3c, #c0392b); color: white;">
+        <h3>High Stress</h3>
+        <h1 style="font-size: 3rem;">{{ stress_distribution.high }}</h1>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem;">
+    <div class="card">
+        <h3>Recent Detections</h3>
+        {% if recent_detections %}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background-color: #f8f9fa;">
+                    <th style="padding: 0.75rem; text-align: left;">Date</th>
+                    <th style="padding: 0.75rem; text-align: left;">Level</th>
+                    <th style="padding: 0.75rem; text-align: left;">Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for detection in recent_detections %}
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td style="padding: 0.75rem;">{{ detection.detection_time|date:"M d, H:i" }}</td>
+                    <td style="padding: 0.75rem;">
+                        <span style="padding: 0.25rem 0.75rem; border-radius: 15px;
+                                background-color: {% if detection.stress_category == 'LOW' %}#27ae60{% elif detection.stress_category == 'MEDIUM' %}#f39c12{% else %}#e74c3c{% endif %}; 
+                                color: white;">
+                            {{ detection.stress_category }}
+                        </span>
+                    </td>
+                    <td style="padding: 0.75rem;">{{ detection.stress_level|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="text-align: center; padding: 2rem;">No detections yet</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h3>Notifications</h3>
+        {% if notifications %}
+        {% for notification in notifications %}
+        <div style="padding: 0.75rem; margin-bottom: 0.75rem; background-color: #f8f9fa; border-radius: 5px;">
+            <strong>{{ notification.notification_type }}</strong><br>
+            {{ notification.message }}
+        </div>
+        {% endfor %}
+        {% else %}
+        <p>No new notifications</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <h3>Quick Actions</h3>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{% url 'stressapp:upload' %}" class="btn btn-primary">Upload Image</a>
+        <a href="{% url 'stressapp:realtime' %}" class="btn btn-success">Real-time Detection</a>
+        <a href="{% url 'stressapp:history' %}" class="btn btn-primary">View History</a>
+    </div>
+</div>
+{% endblock %}

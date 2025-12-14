@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Mind Plus{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Your Notifications</h2>
+    <p>Stay updated with your stress detection alerts and system notifications</p>
+    
+    {% if notifications %}
+        <div style="margin-top: 2rem;">
+            {% for notification in notifications %}
+            <div class="card" style="margin: 1rem 0; border-left: 4px solid 
+                {% if notification.notification_type == 'SUCCESS' %}#27ae60{% elif notification.notification_type == 'WARNING' %}#f39c12{% elif notification.notification_type == 'DANGER' %}#e74c3c{% else %}#3498db{% endif %};">
+                
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="flex: 1;">
+                        <div style="display: inline-block; padding: 0.25rem 0.75rem; border-radius: 3px; margin-bottom: 0.5rem;
+                            background-color: {% if notification.notification_type == 'SUCCESS' %}#27ae60{% elif notification.notification_type == 'WARNING' %}#f39c12{% elif notification.notification_type == 'DANGER' %}#e74c3c{% else %}#3498db{% endif %}; 
+                            color: white; font-size: 0.875rem;">
+                            {{ notification.notification_type }}
+                        </div>
+                        
+                        <p style="font-size: 1.1rem; margin: 0.5rem 0;">{{ notification.message }}</p>
+                        
+                        <small style="color: #7f8c8d;">
+                            {{ notification.notification_time|date:"M d, Y H:i A" }}
+                        </small>
+                    </div>
+                    
+                    {% if notification.is_read %}
+                        <span style="color: #95a5a6;">✓ Read</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 3rem;">
+            <p style="font-size: 1.2rem; color: #7f8c8d;">No notifications yet.</p>
+            <p style="margin-top: 1rem;">Start using the system to receive alerts and updates!</p>
+            <div style="margin-top: 2rem;">
+                <a href="{% url 'stressapp:upload' %}" class="btn btn-primary">Upload Image</a>
+                <a href="{% url 'stressapp:dashboard' %}" class="btn btn-success">Go to Dashboard</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

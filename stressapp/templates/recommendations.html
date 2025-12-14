@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}Recommendations{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Stress Management Recommendations</h1>
+    
+    <div class="stats">
+        <p>Total Recommendations: <strong>{{ total_recommendations }}</strong></p>
+        <p>Applied: <strong>{{ applied_recommendations }}</strong></p>
+    </div>
+
+    {% if recommendations %}
+        <div class="recommendations-list">
+            {% for recommendation in recommendations %}
+            <div class="recommendation-card {% if recommendation.is_applied %}applied{% endif %}">
+                <div class="recommendation-header">
+                    <span class="stress-badge badge-{{ recommendation.stress_level_context|lower }}">
+                        {{ recommendation.stress_level_context }}
+                    </span>
+                    <span class="date">{{ recommendation.recommendation_time|date:"M d, Y" }}</span>
+                </div>
+                
+                <div class="recommendation-body">
+                    <p>{{ recommendation.recommendation_text }}</p>
+                </div>
+                
+                <div class="recommendation-footer">
+                    {% if not recommendation.is_applied %}
+                        <a href="{% url 'stressapp:mark_recommendation_applied' recommendation.recommendation_id %}" 
+                           class="btn btn-sm btn-primary">Mark as Applied</a>
+                    {% else %}
+                        <span class="status-badge">✓ Applied</span>
+                    {% endif %}
+                    <small class="time">{{ recommendation.recommendation_time|date:"h:i A" }}</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="no-data">
+            <h3>No Recommendations Yet</h3>
+            <p>Upload an image for stress detection to receive personalized recommendations.</p>
+            <a href="{% url 'stressapp:upload' %}" class="btn btn-primary">Upload Image</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    h1 {
+        color: #333;
+        margin-bottom: 30px;
+    }
+    
+    .stats {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        display: flex;
+        gap: 30px;
+    }
+    
+    .stats p {
+        margin: 0;
+        color: #666;
+    }
+    
+    .stats strong {
+        color: #007bff;
+        font-size: 20px;
+    }
+    
+    .recommendations-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .recommendation-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .recommendation-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .recommendation-card.applied {
+        border-left: 4px solid #28a745;
+    }
+    
+    .recommendation-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    
+    .stress-badge {
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    
+    .badge-low {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .badge-medium {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    
+    .badge-high {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+    
+    .date {
+        color: #999;
+        font-size: 14px;
+    }
+    
+    .recommendation-body {
+        margin: 20px 0;
+    }
+    
+    .recommendation-body p {
+        color: #333;
+        line-height: 1.6;
+        margin: 0;
+    }
+    
+    .recommendation-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #f0f0f0;
+    }
+    
+    .status-badge {
+        color: #28a745;
+        font-weight: 600;
+        font-size: 14px;
+    }
+    
+    .time {
+        color: #999;
+        font-size: 13px;
+    }
+    
+    .btn {
+        padding: 10px 20px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s;
+        display: inline-block;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-sm {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+    
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background-color: #0056b3;
+    }
+    
+    .no-data {
+        background: white;
+        text-align: center;
+        padding: 60px 40px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .no-data h3 {
+        color: #333;
+        margin-bottom: 15px;
+    }
+    
+    .no-data p {
+        color: #666;
+        margin-bottom: 25px;
+    }
+</style>
+{% endblock %}

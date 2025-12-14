@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block title %}Stress Detection History{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Stress Detection History</h1>
+    
+    <div class="stats">
+        <p>Total Detections: <strong>{{ detections.count }}</strong></p>
+    </div>
+
+    {% if detections %}
+        <!-- Chart Section -->
+        <div class="chart-container">
+            <h2>Stress Level Trend</h2>
+            <canvas id="stressChart"></canvas>
+        </div>
+
+        <!-- History Table -->
+        <div class="history-table">
+            <h2>Detection History</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Stress Level</th>
+                        <th>Category</th>
+                        <th>Confidence</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for detection in detections %}
+                    <tr>
+                        <td>{{ detection.detection_time|date:"Y-m-d H:i" }}</td>
+                        <td>{{ detection.stress_level|floatformat:2 }}</td>
+                        <td>
+                            <span class="badge badge-{{ detection.stress_category|lower }}">
+                                {{ detection.stress_category }}
+                            </span>
+                        </td>
+                        <td>{{ detection.confidence_score|floatformat:2 }}%</td>
+                        <td>
+                            <a href="{% url 'stressapp:detection_result' detection.detection_id %}" 
+                               class="btn btn-sm">View Details</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="no-data">
+            <p>No stress detections found. <a href="{% url 'stressapp:upload' %}">Upload an image</a> to get started.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Chart.js Script -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('stressChart').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ chart_dates|safe }},
+            datasets: [{
+                label: 'Stress Level',
+                data: {{ chart_stress_levels|safe }},
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 1,
+                    title: {
+                        display: true,
+                        text: 'Stress Level'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Date'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                },
+                title: {
+                    display: true,
+                    text: 'Stress Level History'
+                }
+            }
+        }
+    });
+</script>
+
+<style>
+    .chart-container {
+        margin: 30px 0;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .history-table {
+        margin: 30px 0;
+    }
+    
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    
+    th, td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+    
+    th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+    
+    .badge {
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .badge-low {
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .badge-medium {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    
+    .badge-high {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+    
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 14px;
+        background-color: #007bff;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+    }
+    
+    .btn-sm:hover {
+        background-color: #0056b3;
+    }
+    
+    .no-data {
+        text-align: center;
+        padding: 40px;
+        background: white;
+        border-radius: 8px;
+    }
+    
+    .stats {
+        margin: 20px 0;
+        padding: 15px;
+        background: white;
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}
